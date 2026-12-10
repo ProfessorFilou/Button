@@ -3,192 +3,127 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mini-Spiel</title>
+  <title>Gurgle</title>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
-      min-height: 100vh;
       margin: 0;
-      padding: 24px;
-      display: grid;
-      place-items: center;
-      background:
-        radial-gradient(circle at 15% 15%, #dce9ff, transparent 36%),
-        radial-gradient(circle at 85% 85%, #e9dcff, transparent 34%),
-        #f5f6f8;
+      min-height: 100vh;
       color: #202124;
+      background: #fff;
       font-family: Arial, sans-serif;
     }
 
-    .card {
-      width: min(420px, 100%);
-      overflow: hidden;
-      background: #fff;
-      border: 1px solid #e5e7eb;
-      border-radius: 24px;
-      box-shadow: 0 18px 60px #20212420;
+    header {
+      display: flex;
+      justify-content: flex-end;
+      padding: 20px 28px;
+      color: #555;
+      font-size: 13px;
     }
 
-    .stage {
-      display: none;
+    main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12vh 20px 40px;
     }
 
-    .stage.active {
-      display: block;
+    .logo {
+      margin: 0 0 28px;
+      font-size: clamp(64px, 12vw, 88px);
+      font-weight: 600;
+      letter-spacing: -6px;
     }
 
-    .start-stage,
-    .final-stage {
-      padding: 28px;
+    .logo span:nth-child(1),
+    .logo span:nth-child(4) { color: #4285f4; }
+
+    .logo span:nth-child(2),
+    .logo span:nth-child(6) { color: #ea4335; }
+
+    .logo span:nth-child(3) { color: #fbbc05; }
+    .logo span:nth-child(5) { color: #34a853; }
+
+    .search {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: min(580px, 94vw);
+      height: 48px;
+      padding: 0 16px;
+      border: 1px solid #dfe1e5;
+      border-radius: 30px;
+      box-shadow: 0 1px 6px #20212422;
     }
 
-    h1, h2 {
-      margin: 0 0 12px;
+    .search:hover,
+    .search:focus-within {
+      border-color: transparent;
+      box-shadow: 0 2px 10px #20212433;
     }
 
-    p {
-      color: #62666d;
-      line-height: 1.5;
+    .search input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      font-size: 16px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 28px;
     }
 
     button {
-      border: 0;
-      border-radius: 12px;
-      padding: 12px 18px;
-      background: #4285f4;
-      color: white;
-      font-size: 15px;
-      font-weight: 600;
+      padding: 10px 16px;
+      color: #3c4043;
+      background: #f8f9fa;
+      border: 1px solid #f8f9fa;
+      border-radius: 5px;
       cursor: pointer;
-      transition: transform .15s, background .15s;
+      font-size: 14px;
     }
 
     button:hover {
-      background: #3367d6;
-      transform: translateY(-1px);
+      border-color: #dadce0;
+      box-shadow: 0 1px 1px #0001;
     }
 
-    .start-stage button,
-    .final-stage button {
-      width: 100%;
-      margin-top: 12px;
-    }
-
-    .challenge-header {
-      padding: 22px;
-      color: #fff;
-      background: #4285f4;
-    }
-
-    .challenge-header h2 {
-      font-size: 20px;
-      font-weight: 600;
-    }
-
-    .challenge-header p {
-      margin: 0;
-      color: #eaf1ff;
-      font-size: 14px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      padding: 12px;
-    }
-
-    .tile {
-      display: grid;
-      aspect-ratio: 1;
-      place-items: center;
-      padding: 0;
-      color: #252525;
-      background: #edf1f6;
-      border: 2px solid transparent;
-      border-radius: 10px;
-      font-size: 34px;
-    }
-
-    .tile:hover {
-      background: #e0eaff;
-    }
-
-    .tile.selected {
-      background: #d5e4ff;
-      border-color: #4285f4;
-    }
-
-    .challenge-footer {
-      display: flex;
-      justify-content: flex-end;
-      padding: 0 16px 16px;
-    }
-
-    .loading-stage {
-      padding: 42px 24px;
-      text-align: center;
-    }
-
-    .spinner {
-      width: 42px;
-      height: 42px;
-      margin: 0 auto 16px;
-      border: 4px solid #e5e7eb;
-      border-top-color: #4285f4;
-      border-radius: 50%;
-      animation: spin .8s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    /* Gedimmter Hintergrund, aber das Fenster selbst bleibt begrenzt. */
-    #result-overlay {
+    #overlay {
       display: none;
       position: fixed;
       inset: 0;
-      z-index: 10;
+      z-index: 5;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      background: rgba(15, 18, 25, .72);
+      padding: 24px;
+      background: rgba(0, 0, 0, .68);
       backdrop-filter: blur(5px);
     }
 
-    #result-window {
+    #window {
       width: min(900px, 94vw);
-      max-height: 88vh;
       overflow: hidden;
       background: #111;
       border: 1px solid #ffffff30;
-      border-radius: 26px;
+      border-radius: 24px;
       box-shadow: 0 24px 90px #0008;
-      animation: pop-in .25s ease-out;
+      animation: pop-in .22s ease-out;
     }
 
-    @keyframes pop-in {
-      from { opacity: 0; transform: scale(.94); }
-      to { opacity: 1; transform: scale(1); }
-    }
-
-    .result-top {
+    .window-bar {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      padding: 12px 16px;
-      color: #f4f4f5;
-      background: #18181b;
-    }
-
-    .result-top span {
+      align-items: center;
+      padding: 10px 14px;
+      color: #eee;
+      background: #1c1c1f;
       font-size: 14px;
-      font-weight: 600;
     }
 
     .close-button {
@@ -196,149 +131,110 @@
       height: 34px;
       padding: 0;
       color: #fff;
-      background: #333338;
+      background: #38383d;
+      border: 0;
       border-radius: 50%;
-      font-size: 21px;
+      font-size: 22px;
       line-height: 34px;
     }
 
     .close-button:hover {
-      background: #505057;
+      background: #55555b;
     }
 
-    #rick-gif {
+    #gif {
       display: block;
       width: 100%;
-      max-height: calc(88vh - 60px);
+      max-height: 78vh;
       object-fit: contain;
       background: #000;
     }
 
+    @keyframes pop-in {
+      from { opacity: 0; transform: scale(.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
     @media (max-width: 520px) {
-      body { padding: 16px; }
-
-      #result-overlay {
-        padding: 14px;
-      }
-
-      #result-window {
-        width: 100%;
-        border-radius: 20px;
-      }
-
-      .start-stage,
-      .final-stage {
-        padding: 24px;
-      }
+      main { padding-top: 14vh; }
+      #overlay { padding: 14px; }
+      #window { border-radius: 18px; }
     }
   </style>
 </head>
 
 <body>
-  <main class="card">
-    <section class="stage start-stage active" id="stage-start">
-      <h1>Kleines Spiel</h1>
-      <p>Ein kurzer Klick-Marathon. Los geht’s?</p>
-      <button type="button" onclick="showChallenge()">Spiel starten</button>
-    </section>
+  <header>Gurgle</header>
 
-    <section class="stage" id="stage-challenge">
-      <div class="challenge-header">
-        <h2>Finde die Musiknoten</h2>
-        <p>Wähle die passenden Felder aus und drücke auf Weiter.</p>
-      </div>
+  <main>
+    <h1 class="logo" aria-label="Gurgle">
+      <span>G</span><span>u</span><span>r</span><span>g</span><span>l</span><span>e</span>
+    </h1>
 
-      <div class="grid">
-        <button class="tile" type="button" aria-label="Feld 1" onclick="toggleTile(this)">🎵</button>
-        <button class="tile" type="button" aria-label="Feld 2" onclick="toggleTile(this)">🌙</button>
-        <button class="tile" type="button" aria-label="Feld 3" onclick="toggleTile(this)">🎧</button>
-        <button class="tile" type="button" aria-label="Feld 4" onclick="toggleTile(this)">☁️</button>
-        <button class="tile" type="button" aria-label="Feld 5" onclick="toggleTile(this)">🎼</button>
-        <button class="tile" type="button" aria-label="Feld 6" onclick="toggleTile(this)">⭐</button>
-        <button class="tile" type="button" aria-label="Feld 7" onclick="toggleTile(this)">🎸</button>
-        <button class="tile" type="button" aria-label="Feld 8" onclick="toggleTile(this)">🌿</button>
-        <button class="tile" type="button" aria-label="Feld 9" onclick="toggleTile(this)">🎵</button>
-      </div>
+    <label class="search">
+      <span aria-hidden="true">⌕</span>
+      <input id="query" type="text" placeholder="Suchbegriff eingeben …">
+      <span aria-hidden="true">🎙</span>
+    </label>
 
-      <div class="challenge-footer">
-        <button type="button" onclick="showLoading()">Weiter</button>
-      </div>
-    </section>
-
-    <section class="stage loading-stage" id="stage-loading">
-      <div class="spinner"></div>
-      <p>Einen Moment …</p>
-    </section>
-
-    <section class="stage final-stage" id="stage-final">
-      <h2>Fast geschafft</h2>
-      <p>Drücke auf Weiter, um das Spiel abzuschließen.</p>
-      <button type="button" onclick="showResult()">Weiter</button>
-    </section>
+    <div class="buttons">
+      <button id="search-button" type="button">Gurgle-Suche</button>
+      <button id="surprise-button" type="button">Überrasch mich</button>
+    </div>
   </main>
 
-  <div id="result-overlay">
-    <section id="result-window" role="dialog" aria-modal="true" aria-label="Ergebnis">
-      <div class="result-top">
+  <div id="overlay">
+    <section id="window" role="dialog" aria-modal="true" aria-label="Ergebnis">
+      <div class="window-bar">
         <span>Ergebnis</span>
-        <button class="close-button" type="button" aria-label="Schließen" onclick="closeResult()">×</button>
+        <button class="close-button" id="close-button" type="button" aria-label="Schließen">×</button>
       </div>
 
       <img
-        id="rick-gif"
+        id="gif"
         src="https://media.giphy.com/media/Ju7l5y9osyymQ/giphy.gif"
         alt="Animiertes GIF">
 
-      <audio id="rick-audio" src="OkSound.mp3" loop></audio>
+      <audio id="sound" src="OkSound.mp3" loop></audio>
     </section>
   </div>
 
   <script>
-    function showStage(id) {
-      document.querySelectorAll(".stage").forEach(stage => {
-        stage.classList.remove("active");
-      });
-
-      document.getElementById(id).classList.add("active");
-    }
-
-    function showChallenge() {
-      showStage("stage-challenge");
-    }
-
-    function toggleTile(tile) {
-      tile.classList.toggle("selected");
-    }
-
-    function showLoading() {
-      showStage("stage-loading");
-
-      setTimeout(() => {
-        showStage("stage-final");
-      }, 1200);
-    }
+    const overlay = document.getElementById("overlay");
+    const sound = document.getElementById("sound");
 
     function showResult() {
-      const overlay = document.getElementById("result-overlay");
-      const audio = document.getElementById("rick-audio");
-
       overlay.style.display = "flex";
-      audio.currentTime = 0;
-
-      // Der Klick auf „Weiter“ startet GIF-Fenster und Ton gemeinsam.
-      audio.play().catch(error => {
+      sound.currentTime = 0;
+      sound.play().catch(error => {
         console.warn("Audio konnte nicht gestartet werden:", error);
       });
     }
 
-    function closeResult() {
-      const overlay = document.getElementById("result-overlay");
-      const audio = document.getElementById("rick-audio");
+    document
+      .getElementById("search-button")
+      .addEventListener("click", showResult);
 
-      audio.pause();
-      audio.currentTime = 0;
-      overlay.style.display = "none";
-    }
+    document
+      .getElementById("surprise-button")
+      .addEventListener("click", showResult);
+
+    document
+      .getElementById("query")
+      .addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          showResult();
+        }
+      });
+
+    document
+      .getElementById("close-button")
+      .addEventListener("click", () => {
+        sound.pause();
+        sound.currentTime = 0;
+        overlay.style.display = "none";
+      });
   </script>
 </body>
 </html>
