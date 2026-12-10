@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gurgle</title>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <style>
     * { box-sizing: border-box; }
 
@@ -13,7 +17,7 @@
       min-height: 100vh;
       color: #202124;
       background: #fff;
-      font-family: Arial, sans-serif;
+      font-family: "Google Sans Flex", Arial, sans-serif;
     }
 
     header {
@@ -34,23 +38,21 @@
     .logo {
       margin: 0 0 28px;
       font-size: clamp(64px, 12vw, 88px);
-      font-weight: 600;
+      font-weight: 500;
       letter-spacing: -6px;
     }
 
     .logo span:nth-child(1),
     .logo span:nth-child(4) { color: #4285f4; }
-
     .logo span:nth-child(2),
     .logo span:nth-child(6) { color: #ea4335; }
-
     .logo span:nth-child(3) { color: #fbbc05; }
     .logo span:nth-child(5) { color: #34a853; }
 
     .search {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
       width: min(580px, 94vw);
       height: 48px;
       padding: 0 16px;
@@ -70,7 +72,17 @@
       min-width: 0;
       border: 0;
       outline: 0;
+      color: #202124;
+      background: transparent;
+      font: inherit;
       font-size: 16px;
+    }
+
+    .icon {
+      width: 20px;
+      height: 20px;
+      flex: 0 0 auto;
+      fill: #5f6368;
     }
 
     .buttons {
@@ -79,17 +91,18 @@
       margin-top: 28px;
     }
 
-    button {
+    .page-button {
       padding: 10px 16px;
       color: #3c4043;
       background: #f8f9fa;
       border: 1px solid #f8f9fa;
       border-radius: 5px;
-      cursor: pointer;
+      font: inherit;
       font-size: 14px;
+      cursor: pointer;
     }
 
-    button:hover {
+    .page-button:hover {
       border-color: #dadce0;
       box-shadow: 0 1px 1px #0001;
     }
@@ -135,12 +148,10 @@
       border: 0;
       border-radius: 50%;
       font-size: 22px;
-      line-height: 34px;
+      cursor: pointer;
     }
 
-    .close-button:hover {
-      background: #55555b;
-    }
+    .close-button:hover { background: #55555b; }
 
     #gif {
       display: block;
@@ -172,14 +183,20 @@
     </h1>
 
     <label class="search">
-      <span aria-hidden="true">⌕</span>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.71.71l.27.28v.78L20 21.49 21.49 20l-5.99-6zm-5 0A4.5 4.5 0 1 1 10.5 5a4.5 4.5 0 0 1 0 9z"/>
+      </svg>
+
       <input id="query" type="text" placeholder="Suchbegriff eingeben …">
-      <span aria-hidden="true">🎙</span>
+
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.93V21h2v-3.07A7 7 0 0 0 19 11z"/>
+      </svg>
     </label>
 
     <div class="buttons">
-      <button id="search-button" type="button">Gurgle-Suche</button>
-      <button id="surprise-button" type="button">Überrasch mich</button>
+      <button class="page-button" id="search-button" type="button">Gurgle-Suche</button>
+      <button class="page-button" id="surprise-button" type="button">Überrasch mich</button>
     </div>
   </main>
 
@@ -206,21 +223,19 @@
     function showResult() {
       overlay.style.display = "flex";
       sound.currentTime = 0;
+
       sound.play().catch(error => {
         console.warn("Audio konnte nicht gestartet werden:", error);
       });
     }
 
-    document
-      .getElementById("search-button")
+    document.getElementById("search-button")
       .addEventListener("click", showResult);
 
-    document
-      .getElementById("surprise-button")
+    document.getElementById("surprise-button")
       .addEventListener("click", showResult);
 
-    document
-      .getElementById("query")
+    document.getElementById("query")
       .addEventListener("keydown", event => {
         if (event.key === "Enter") {
           event.preventDefault();
@@ -228,8 +243,7 @@
         }
       });
 
-    document
-      .getElementById("close-button")
+    document.getElementById("close-button")
       .addEventListener("click", () => {
         sound.pause();
         sound.currentTime = 0;
