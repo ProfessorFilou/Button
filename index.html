@@ -32,7 +32,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 12vh 20px 40px;
+      padding: 12vh 20px 50px;
     }
 
     .logo {
@@ -42,10 +42,8 @@
       letter-spacing: -6px;
     }
 
-    .logo span:nth-child(1),
-    .logo span:nth-child(4) { color: #4285f4; }
-    .logo span:nth-child(2),
-    .logo span:nth-child(6) { color: #ea4335; }
+    .logo span:nth-child(1), .logo span:nth-child(4) { color: #4285f4; }
+    .logo span:nth-child(2), .logo span:nth-child(6) { color: #ea4335; }
     .logo span:nth-child(3) { color: #fbbc05; }
     .logo span:nth-child(5) { color: #34a853; }
 
@@ -59,10 +57,10 @@
       border: 1px solid #dfe1e5;
       border-radius: 30px;
       box-shadow: 0 1px 6px #20212422;
+      transition: box-shadow .2s;
     }
 
-    .search:hover,
-    .search:focus-within {
+    .search:hover, .search:focus-within {
       border-color: transparent;
       box-shadow: 0 2px 10px #20212433;
     }
@@ -70,10 +68,10 @@
     .search input {
       flex: 1;
       min-width: 0;
-      border: 0;
-      outline: 0;
       color: #202124;
       background: transparent;
+      border: 0;
+      outline: 0;
       font: inherit;
       font-size: 16px;
     }
@@ -107,6 +105,91 @@
       box-shadow: 0 1px 1px #0001;
     }
 
+    #ai-overview {
+      display: none;
+      width: min(580px, 94vw);
+      margin-top: 30px;
+      padding: 20px;
+      border: 1px solid #e5e7eb;
+      border-radius: 20px;
+      box-shadow: 0 5px 22px #20212412;
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    #ai-overview.show {
+      display: block;
+      animation: card-in .55s ease forwards;
+    }
+
+    @keyframes card-in {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .ai-heading {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 14px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .sparkle {
+      width: 25px;
+      height: 25px;
+      overflow: visible;
+      animation: sparkle-glow 1.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes sparkle-glow {
+      from { filter: drop-shadow(0 0 2px #8b5cf6); transform: rotate(-8deg); }
+      to { filter: drop-shadow(0 0 8px #4285f4); transform: rotate(8deg); }
+    }
+
+    .ai-label {
+      margin-left: auto;
+      color: #777;
+      font-size: 11px;
+      font-weight: 400;
+    }
+
+    .loading-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #666;
+      font-size: 14px;
+    }
+
+    .mini-spinner {
+      width: 17px;
+      height: 17px;
+      border: 2px solid #e5e7eb;
+      border-top-color: #7c5cff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #ai-answer {
+      display: none;
+      color: #3c4043;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    #ai-answer.show {
+      display: block;
+      animation: answer-in .45s ease both;
+    }
+
+    @keyframes answer-in {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     #overlay {
       display: none;
       position: fixed;
@@ -126,13 +209,18 @@
       border: 1px solid #ffffff30;
       border-radius: 24px;
       box-shadow: 0 24px 90px #0008;
-      animation: pop-in .22s ease-out;
+      animation: window-in .35s cubic-bezier(.2,.8,.2,1) both;
+    }
+
+    @keyframes window-in {
+      from { opacity: 0; transform: scale(.92) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
     .window-bar {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       padding: 10px 14px;
       color: #eee;
       background: #1c1c1f;
@@ -159,11 +247,6 @@
       max-height: 78vh;
       object-fit: contain;
       background: #000;
-    }
-
-    @keyframes pop-in {
-      from { opacity: 0; transform: scale(.95); }
-      to { opacity: 1; transform: scale(1); }
     }
 
     @media (max-width: 520px) {
@@ -198,6 +281,35 @@
       <button class="page-button" id="search-button" type="button">Gurgle-Suche</button>
       <button class="page-button" id="surprise-button" type="button">Überrasch mich</button>
     </div>
+
+    <section id="ai-overview">
+      <div class="ai-heading">
+        <svg class="sparkle" viewBox="0 0 24 24" aria-hidden="true">
+          <defs>
+            <linearGradient id="sparkle-gradient" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#4285f4"/>
+              <stop offset="50%" stop-color="#9b72cb"/>
+              <stop offset="100%" stop-color="#d96570"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#sparkle-gradient)"
+            d="M12 1.8c.8 5.4 2.8 7.4 8.2 8.2-5.4.8-7.4 2.8-8.2 8.2-.8-5.4-2.8-7.4-8.2-8.2 5.4-.8 7.4-2.8 8.2-8.2z"/>
+          <path fill="url(#sparkle-gradient)"
+            d="M19 15.5c.3 2 1.1 2.8 3.1 3.1-2 .3-2.8 1.1-3.1 3.1-.3-2-1.1-2.8-3.1-3.1 2-.3 2.8-1.1 3.1-3.1z"/>
+        </svg>
+        <span>KI-Übersicht</span>
+        <span class="ai-label">Gurgle-Demo</span>
+      </div>
+
+      <div class="loading-row" id="loading-row">
+        <span class="mini-spinner"></span>
+        <span>Antwort wird vorbereitet …</span>
+      </div>
+
+      <div id="ai-answer">
+        Hier ist die kurze Antwort auf deine Suche. Einen Moment — ich zeige dir gleich mehr.
+      </div>
+    </section>
   </main>
 
   <div id="overlay">
@@ -219,34 +331,67 @@
   <script>
     const overlay = document.getElementById("overlay");
     const sound = document.getElementById("sound");
+    let runId = 0;
 
-    function showResult() {
-      overlay.style.display = "flex";
+    function startSearch() {
+      const thisRun = ++runId;
+      const overview = document.getElementById("ai-overview");
+      const loading = document.getElementById("loading-row");
+      const answer = document.getElementById("ai-answer");
+
+      overview.classList.remove("show");
+      answer.classList.remove("show");
+      loading.style.display = "flex";
+
+      // Beginnt stumm durch den Klick; der Ton wird beim Erscheinen des Fensters aktiviert.
+      sound.pause();
       sound.currentTime = 0;
+      sound.volume = 0;
+      sound.play().catch(() => {});
 
-      sound.play().catch(error => {
-        console.warn("Audio konnte nicht gestartet werden:", error);
-      });
+      setTimeout(() => {
+        if (thisRun !== runId) return;
+
+        overview.style.display = "block";
+        requestAnimationFrame(() => overview.classList.add("show"));
+      }, 250);
+
+      setTimeout(() => {
+        if (thisRun !== runId) return;
+
+        loading.style.display = "none";
+        answer.classList.add("show");
+      }, 1500);
+
+      setTimeout(() => {
+        if (thisRun !== runId) return;
+
+        overlay.style.display = "flex";
+        sound.currentTime = 0;
+        sound.volume = 1;
+      }, 3600);
     }
 
     document.getElementById("search-button")
-      .addEventListener("click", showResult);
+      .addEventListener("click", startSearch);
 
     document.getElementById("surprise-button")
-      .addEventListener("click", showResult);
+      .addEventListener("click", startSearch);
 
     document.getElementById("query")
       .addEventListener("keydown", event => {
         if (event.key === "Enter") {
           event.preventDefault();
-          showResult();
+          startSearch();
         }
       });
 
     document.getElementById("close-button")
       .addEventListener("click", () => {
+        runId++;
         sound.pause();
         sound.currentTime = 0;
+        sound.volume = 1;
         overlay.style.display = "none";
       });
   </script>
